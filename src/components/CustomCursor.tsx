@@ -1,126 +1,170 @@
-import React, { useEffect, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'motion/react';
+import React, { useEffect, useState, useRef } from 'react';
 
 export const CustomCursor: React.FC = () => {
   const [isSupported, setIsSupported] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [hoverText, setHoverText] = useState<string | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const [isClicked, setIsClicked] = useState(false);
-  const [hoverText, setHoverText] = useState<string | null>(null);
 
-  // Direct Framer Motion values (Zero React re-renders on mouse movement for 120fps fluid response)
-  const rawMouseX = useMotionValue(-100);
-  const rawMouseY = useMotionValue(-100);
-
-  // Smooth springs for outer trailing follower
-  const springConfig = { damping: 28, stiffness: 450, mass: 0.2 };
-  const smoothX = useSpring(rawMouseX, springConfig);
-  const smoothY = useSpring(rawMouseY, springConfig);
+  const dotRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Disable custom cursor on touch/mobile/tablet screens
-    const isTouchDevice =
+    // Disable on touch devices
+    if (
       'ontouchstart' in window ||
       navigator.maxTouchPoints > 0 ||
-      window.matchMedia('(pointer: coarse)').matches;
-
-    if (isTouchDevice) {
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
       setIsSupported(false);
       return;
     }
 
     setIsSupported(true);
 
-    let lastTarget: HTMLElement | null = null;
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let isVisible = false;
+    let rafId: number;
 
-    const handleMouseMove = (e: MouseEvent) => {
-      rawMouseX.set(e.clientX);
-      rawMouseY.set(e.clientY);
-      if (!isVisible) setIsVisible(true);
+    const onMouseMove = (e: MouseEvent) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
 
-      const target = e.target as HTMLElement | null;
-      if (target && target !== lastTarget) {
-        lastTarget = target;
-        const interactiveEl = target.closest(
-          'button, a, input, textarea, select, [role="button"], [data-cursor="pointer"], .cursor-pointer'
-        );
-        if (interactiveEl) {
-          setIsHovered(true);
-          const customText = interactiveEl.getAttribute('data-cursor-text');
-          setHoverText(customText);
-        } else {
-          setIsHovered(false);
-          setHoverText(null);
-        }
+      if (!isVisible) {
+        isVisible = true;
+        if (dotRef.current) dotRef.current.style.opacity = '1';
+        if (ringRef.current) ringRef.current.style.opacity = '1';
+      }
+
+      // Direct instant GPU transform for the center dot (0ms latency)
+      if (dotRef.current) {
+        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
       }
     };
 
-    const handleMouseDown = () => setIsClicked(true);
-    const handleMouseUp = () => setIsClicked(false);
-    const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseEnter = () => setIsVisible(true);
+    // Event delegation on mouseover/mouseout: ZERO DOM query on mousemove!
+    const onMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
-    window.addEventListener('mousedown', handleMouseDown, { passive: true });
-    window.addEventListener('mouseup', handleMouseUp, { passive: true });
-    document.addEventListener('mouseleave', handleMouseLeave);
-    document.addEventListener('mouseenter', handleMouseEnter);
+      const interactive = target.closest(
+        'button, a, input, textarea, select, [role="button"], [data-cursor="pointer"], .cursor-pointer'
+      );
+      if (interactive) {
+        setIsHovered(true);
+        const text = interactive.getAttribute('data-cursor-text');
+        setHoverText(text);
+      }
+    };
+
+    const onMouseOut = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+
+      const interactive = target.closest(
+        'button, a, input, textarea, select, [role="button"], [data-cursor="pointer"], .cursor-pointer'
+      );
+      if (interactive) {
+        setIsHovered(false);
+        setHoverText(null);
+      }
+    };
+
+    const onMouseDown = () => setIsClicked(true);
+    const onMouseUp = () => setIsClicked(false);
+
+    const onMouseLeave = () => {
+      isVisible = false;
+      if (dotRef.current) dotRef.current.style.opacity = '0';
+      if (ringRef.current) ringRef.current.style.opacity = '0';
+    };
+
+    const onMouseEnter = () => {
+      isVisible = true;
+      if (dotRef.current) dotRef.current.style.opacity = '1';
+      if (ringRef.current) ringRef.current.style.opacity = '1';
+    };
+
+    // Smooth 120 FPS inertial loop for trailing ring using direct transform3d
+    const loop = () => {
+      if (isVisible) {
+        // Fast lerp factor: 0.22 (smooth trailing without drag lag)
+        ringX += (mouseX - ringX) * 0.22;
+        ringY += (mouseY - ringY) * 0.22;
+
+        if (ringRef.current) {
+          ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+        }
+      }
+      rafId = requestAnimationFrame(loop);
+    };
+
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.addEventListener('mouseover', onMouseOver, { passive: true });
+    document.addEventListener('mouseout', onMouseOut, { passive: true });
+    window.addEventListener('mousedown', onMouseDown, { passive: true });
+    window.addEventListener('mouseup', onMouseUp, { passive: true });
+    document.addEventListener('mouseleave', onMouseLeave);
+    document.addEventListener('mouseenter', onMouseEnter);
+
+    rafId = requestAnimationFrame(loop);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mousedown', handleMouseDown);
-      window.removeEventListener('mouseup', handleMouseUp);
-      document.removeEventListener('mouseleave', handleMouseLeave);
-      document.removeEventListener('mouseenter', handleMouseEnter);
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseover', onMouseOver);
+      document.removeEventListener('mouseout', onMouseOut);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      document.removeEventListener('mouseleave', onMouseLeave);
+      document.removeEventListener('mouseenter', onMouseEnter);
     };
-  }, [isVisible, rawMouseX, rawMouseY]);
+  }, []);
 
-  if (!isSupported || !isVisible) return null;
+  if (!isSupported) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-[9999] overflow-hidden hidden sm:block">
-      {/* Outer Trailing Glowing Ring (Hardware-accelerated with Framer Motion spring) */}
-      <motion.div
-        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white/5 backdrop-blur-[1px] flex items-center justify-center pointer-events-none will-change-transform"
+      {/* 1. Outer Smooth Trailing Ring (Direct Transform3D) */}
+      <div
+        ref={ringRef}
+        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-[width,height,border-color,background-color,box-shadow] duration-200 ease-out flex items-center justify-center will-change-transform ${
+          isHovered
+            ? 'w-12 h-12 border border-cyan-400 bg-cyan-400/10 shadow-[0_0_15px_rgba(34,211,238,0.4)]'
+            : isClicked
+            ? 'w-6 h-6 border border-white/60 bg-white/10 shadow-[0_0_8px_rgba(255,255,255,0.3)]'
+            : 'w-8 h-8 border border-white/40 bg-white/5 shadow-[0_0_6px_rgba(255,255,255,0.15)]'
+        }`}
         style={{
-          x: smoothX,
-          y: smoothY,
-        }}
-        animate={{
-          width: isHovered ? 64 : 32,
-          height: isHovered ? 64 : 32,
-          borderColor: isHovered ? 'rgba(34, 211, 238, 0.9)' : 'rgba(255, 255, 255, 0.3)',
-          backgroundColor: isHovered ? 'rgba(34, 211, 238, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-          boxShadow: isHovered
-            ? '0 0 20px rgba(34, 211, 238, 0.5), inset 0 0 10px rgba(34, 211, 238, 0.3)'
-            : '0 0 10px rgba(255, 255, 255, 0.15)',
-          scale: isClicked ? 0.85 : 1,
-        }}
-        transition={{
-          type: 'spring',
-          stiffness: 500,
-          damping: 30,
+          opacity: 0,
+          left: 0,
+          top: 0,
         }}
       >
         {hoverText && (
-          <span className="text-[9px] uppercase tracking-widest font-mono font-bold text-cyan-300 text-center px-1">
+          <span className="text-[8px] uppercase tracking-widest font-mono font-bold text-cyan-300 text-center px-1 select-none">
             {hoverText}
           </span>
         )}
-      </motion.div>
+      </div>
 
-      {/* Inner Glowing White Dot (Instant response without layout shifts) */}
-      <motion.div
-        className="fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_10px_#22d3ee,0_0_15px_rgba(255,255,255,0.8)] pointer-events-none will-change-transform"
+      {/* 2. Inner Precise Cursor Core Dot (Direct 0ms Latency Transform3D) */}
+      <div
+        ref={dotRef}
+        className={`fixed top-0 left-0 -translate-x-1/2 -translate-y-1/2 rounded-full pointer-events-none transition-transform duration-100 ease-out will-change-transform ${
+          isHovered
+            ? 'w-1.5 h-1.5 bg-cyan-300 shadow-[0_0_10px_#22d3ee] scale-125'
+            : isClicked
+            ? 'w-1 h-1 bg-white shadow-[0_0_6px_#fff] scale-75'
+            : 'w-1 h-1 bg-white shadow-[0_0_6px_#22d3ee]'
+        }`}
         style={{
-          x: rawMouseX,
-          y: rawMouseY,
-        }}
-        animate={{
-          scale: isHovered ? 1.4 : isClicked ? 0.6 : 1,
-        }}
-        transition={{
-          duration: 0.15,
+          opacity: 0,
+          left: 0,
+          top: 0,
         }}
       />
     </div>

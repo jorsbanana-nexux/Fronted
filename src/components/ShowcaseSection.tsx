@@ -3,79 +3,139 @@ import {
   Bot, 
   Smartphone, 
   Zap, 
-  Cpu
+  Cpu,
+  Radio,
+  Orbit,
+  Server,
+  Sparkles
 } from 'lucide-react';
+import { OrbitalRings } from './OrbitalRings';
+import { TiltCard } from './TiltCard';
+import { sound } from '../utils/soundEffects';
 
 export const ShowcaseSection: React.FC = () => {
   return (
     <section id="capabilities" className="relative py-24 px-6 sm:px-10 max-w-6xl mx-auto z-10 space-y-20">
-      {/* 3 Core Autonomous Pillars */}
+      {/* Section Header with Japanese Subtitle */}
+      <div className="text-center max-w-2xl mx-auto space-y-3">
+        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-purple-500/30 bg-purple-950/20 text-purple-300 font-mono text-[11px] uppercase tracking-widest shadow-[0_0_15px_rgba(168,85,247,0.15)]">
+          <Sparkles className="w-3.5 h-3.5 text-purple-400" />
+          <span>Core Capabilities // コア機能</span>
+        </div>
+
+        <h2 className="text-3xl sm:text-5xl font-display font-bold text-white tracking-tight">
+          Next-Gen AI Micro-Engine
+        </h2>
+
+        <p className="text-stone-400 text-sm sm:text-base leading-relaxed">
+          Hover over each module to engage 3D telemetry tracking and inspect deep-space autonomous pipelines.
+        </p>
+      </div>
+
+      {/* 3 Core Autonomous Pillars with 3D Card Tilt & Specular Light Reflection */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-8 rounded-2xl bg-stone-950 border border-white/10 spacex-glow-border flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-cyan-400 mb-6">
-              <Bot className="w-5 h-5" />
+        <TiltCard
+          maxTilt={12}
+          glareOpacity={0.3}
+          data-cursor-text="HOOK AI"
+          className="p-8 rounded-2xl hud-glass-panel border border-white/10 spacex-glow-border flex flex-col justify-between h-full group hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(34,211,238,0.2)] transition-all cursor-pointer"
+        >
+          <div onMouseEnter={() => sound.playHover()}>
+            <div className="w-12 h-12 rounded-xl bg-cyan-950/40 border border-cyan-400/30 flex items-center justify-center text-cyan-300 mb-6 shadow-[0_0_15px_rgba(34,211,238,0.2)] group-hover:scale-110 group-hover:bg-cyan-500/20 transition-all">
+              <Bot className="w-6 h-6" />
             </div>
             <div className="font-jp text-[10px] font-mono text-cyan-400 mb-1">フック自動検出</div>
-            <h3 className="text-xl font-display font-bold text-white mb-3">
+            <h3 className="text-xl font-display font-bold text-white mb-3 group-hover:text-glow-cyan transition-all">
               Neural Hook Detection
             </h3>
             <p className="text-stone-400 text-xs sm:text-sm leading-relaxed">
               Proprietary retention algorithms analyze pitch cadence and emotional spikes to isolate the exact 30-second clips that capture maximum watch time.
             </p>
           </div>
-        </div>
+          <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-cyan-300">
+            <span>RETENTION ACCURACY</span>
+            <span className="font-bold">99.4%</span>
+          </div>
+        </TiltCard>
 
-        <div className="p-8 rounded-2xl bg-stone-950 border border-white/10 spacex-glow-border flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-purple-400 mb-6">
-              <Smartphone className="w-5 h-5" />
+        <TiltCard
+          maxTilt={12}
+          glareOpacity={0.3}
+          data-cursor-text="REFRAME"
+          className="p-8 rounded-2xl hud-glass-panel border border-white/10 spacex-glow-border flex flex-col justify-between h-full group hover:border-purple-400/50 hover:shadow-[0_0_30px_rgba(192,132,252,0.2)] transition-all cursor-pointer"
+        >
+          <div onMouseEnter={() => sound.playHover()}>
+            <div className="w-12 h-12 rounded-xl bg-purple-950/40 border border-purple-400/30 flex items-center justify-center text-purple-300 mb-6 shadow-[0_0_15px_rgba(192,132,252,0.2)] group-hover:scale-110 group-hover:bg-purple-500/20 transition-all">
+              <Smartphone className="w-6 h-6" />
             </div>
             <div className="font-jp text-[10px] font-mono text-purple-400 mb-1">話者自動トラッキング</div>
-            <h3 className="text-xl font-display font-bold text-white mb-3">
+            <h3 className="text-xl font-display font-bold text-white mb-3 group-hover:text-glow-purple transition-all">
               Dynamic 9:16 Reframe
             </h3>
             <p className="text-stone-400 text-xs sm:text-sm leading-relaxed">
               Smart facial and voice tracking dynamically frames the speaker, switching between camera angles with studio-grade composition automatically.
             </p>
           </div>
-        </div>
+          <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-purple-300">
+            <span>FACIAL TRACKING LATENCY</span>
+            <span className="font-bold">0.02s</span>
+          </div>
+        </TiltCard>
 
-        <div className="p-8 rounded-2xl bg-stone-950 border border-white/10 spacex-glow-border flex flex-col justify-between">
-          <div>
-            <div className="w-10 h-10 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-amber-400 mb-6">
-              <Zap className="w-5 h-5" />
+        <TiltCard
+          maxTilt={12}
+          glareOpacity={0.3}
+          data-cursor-text="CAPTIONS"
+          className="p-8 rounded-2xl hud-glass-panel border border-white/10 spacex-glow-border flex flex-col justify-between h-full group hover:border-amber-400/50 hover:shadow-[0_0_30px_rgba(251,191,36,0.2)] transition-all cursor-pointer"
+        >
+          <div onMouseEnter={() => sound.playHover()}>
+            <div className="w-12 h-12 rounded-xl bg-amber-950/40 border border-amber-400/30 flex items-center justify-center text-amber-300 mb-6 shadow-[0_0_15px_rgba(251,191,36,0.2)] group-hover:scale-110 group-hover:bg-amber-500/20 transition-all">
+              <Zap className="w-6 h-6" />
             </div>
             <div className="font-jp text-[10px] font-mono text-amber-400 mb-1">キネティック字幕生成</div>
-            <h3 className="text-xl font-display font-bold text-white mb-3">
+            <h3 className="text-xl font-display font-bold text-white mb-3 group-hover:text-glow-amber transition-all">
               Kinetic Subtitles
             </h3>
             <p className="text-stone-400 text-xs sm:text-sm leading-relaxed">
               Generates 99.4% accurate animated captions with keyword highlights, dynamic color pulses, and optimized emoji placement for maximum viral retention.
             </p>
           </div>
-        </div>
+          <div className="mt-6 pt-4 border-t border-white/5 flex items-center justify-between text-[11px] font-mono text-amber-300">
+            <span>SYNC PRECISION</span>
+            <span className="font-bold">±1 Frame</span>
+          </div>
+        </TiltCard>
       </div>
 
-      {/* SpaceX Architecture Telemetry Benchmark */}
-      <div className="p-8 sm:p-12 rounded-2xl bg-stone-950 border border-white/10 spacex-glow-border space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
+      {/* SpaceX Architecture Telemetry Benchmark with Orbital Radar HUD */}
+      <TiltCard
+        maxTilt={5}
+        glareOpacity={0.15}
+        className="relative p-8 sm:p-12 rounded-2xl hud-glass-panel border border-white/15 spacex-glow-border space-y-10 overflow-hidden"
+      >
+        {/* Orbital Satellite Radar Ring in background */}
+        <div className="absolute -right-16 -top-16 opacity-30 pointer-events-none">
+          <OrbitalRings size={340} showSatellites={true} pulseCenter={false} />
+        </div>
+
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
-            <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-widest block mb-1">
+            <span className="text-[11px] font-mono text-cyan-400 uppercase tracking-widest block mb-1 text-glow-cyan">
               SYSTEM ARCHITECTURE // アーキテクチャ
             </span>
             <h3 className="text-2xl sm:text-4xl font-display font-bold text-white">
               Engineered for Massive Scale
             </h3>
           </div>
-          <div className="text-xs font-mono text-stone-500">
-            Node: GPU Cluster Alpha • SLA: 99.99% Realtime
+          <div className="text-xs font-mono text-stone-400 flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>Cluster Alpha • SLA: 99.99% Realtime</span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
-          <div className="space-y-1.5">
-            <div className="text-3xl sm:text-4xl font-tech font-bold text-white">
+        <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+          <div className="space-y-1.5 p-4 rounded-xl bg-black/40 border border-white/5 hover:border-cyan-400/40 transition-colors">
+            <div className="text-3xl sm:text-4xl font-tech font-bold text-cyan-300 text-glow-cyan">
               0.4s
             </div>
             <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">
@@ -86,11 +146,11 @@ export const ShowcaseSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="text-3xl sm:text-4xl font-tech font-bold text-white">
+          <div className="space-y-1.5 p-4 rounded-xl bg-black/40 border border-white/5 hover:border-purple-400/40 transition-colors">
+            <div className="text-3xl sm:text-4xl font-tech font-bold text-purple-300 text-glow-purple">
               100%
             </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+            <div className="text-xs font-mono uppercase tracking-wider text-purple-400 font-semibold">
               Auto Formatting
             </div>
             <p className="text-xs text-stone-400 leading-relaxed">
@@ -98,11 +158,11 @@ export const ShowcaseSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="text-3xl sm:text-4xl font-tech font-bold text-white">
+          <div className="space-y-1.5 p-4 rounded-xl bg-black/40 border border-white/5 hover:border-amber-400/40 transition-colors">
+            <div className="text-3xl sm:text-4xl font-tech font-bold text-amber-300 text-glow-amber">
               8K
             </div>
-            <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">
+            <div className="text-xs font-mono uppercase tracking-wider text-amber-400 font-semibold">
               Lossless Render
             </div>
             <p className="text-xs text-stone-400 leading-relaxed">
@@ -110,8 +170,8 @@ export const ShowcaseSection: React.FC = () => {
             </p>
           </div>
 
-          <div className="space-y-1.5">
-            <div className="text-3xl sm:text-4xl font-tech font-bold text-white">
+          <div className="space-y-1.5 p-4 rounded-xl bg-black/40 border border-white/5 hover:border-white/40 transition-colors">
+            <div className="text-3xl sm:text-4xl font-tech font-bold text-white shadow-[0_0_15px_rgba(255,255,255,0.4)]">
               4.8M+
             </div>
             <div className="text-xs font-mono uppercase tracking-wider text-cyan-400 font-semibold">
@@ -122,7 +182,7 @@ export const ShowcaseSection: React.FC = () => {
             </p>
           </div>
         </div>
-      </div>
+      </TiltCard>
     </section>
   );
 };

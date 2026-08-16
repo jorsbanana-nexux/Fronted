@@ -11,6 +11,9 @@ import {
   Copy 
 } from 'lucide-react';
 import { sound } from '../utils/soundEffects';
+import { subtitleStore } from '../utils/subtitleStore';
+import { SubtitleConfig, SubtitleScriptLine } from '../types/subtitles';
+import { LiveSubtitleRenderer } from './LiveSubtitleRenderer';
 
 export interface GeneratedClip {
   id: string;
@@ -35,8 +38,43 @@ export const VideoResultCard: React.FC<VideoResultCardProps> = ({ clip, index, o
   const [currentScore, setCurrentScore] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [subConfig, setSubConfig] = useState<SubtitleConfig>(subtitleStore.get());
+  const [wordIndex, setWordIndex] = useState(0);
   const cardRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const unsub = subtitleStore.subscribe((cfg) => setSubConfig(cfg));
+    return () => unsub();
+  }, []);
+
+  // Parse words for high-fidelity subtitle rendering
+  const words = React.useMemo(() => {
+    return clip.subtitleSnippet.split(' ').map((w, idx) => ({
+      text: w,
+      highlight: idx % 2 === 0,
+      emoji: idx === 1 ? '⚡' : undefined,
+      colorType: (idx % 2 === 0 ? 'cyan' : 'normal') as any,
+    }));
+  }, [clip.subtitleSnippet]);
+
+  const currentLine: SubtitleScriptLine = React.useMemo(() => ({
+    lineText: clip.subtitleSnippet,
+    words,
+    hookScore: clip.viralScore,
+  }), [clip.subtitleSnippet, words, clip.viralScore]);
+
+  // Word stepper when hovering / playing video
+  useEffect(() => {
+    if (!isPlaying) {
+      setWordIndex(0);
+      return;
+    }
+    const timer = setInterval(() => {
+      setWordIndex((prev) => (prev + 1) % words.length);
+    }, 420);
+    return () => clearInterval(timer);
+  }, [isPlaying, words.length]);
 
   // High-performance 3D tilt via Motion Values (Apple/SpaceX standard)
   const normX = useMotionValue(0);
@@ -157,14 +195,19 @@ export const VideoResultCard: React.FC<VideoResultCardProps> = ({ clip, index, o
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
         />
 
-        {/* Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/30 pointer-events-none" />
+        {/* Gradient Vignette Overlay for Crisp Contrast */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/40 pointer-events-none" />
 
-        {/* Subtitle Kinetic Mockup Over Video */}
-        <div className="absolute bottom-6 inset-x-3 text-center pointer-events-none">
-          <span className="inline-block px-3 py-1.5 rounded-lg bg-black/85 backdrop-blur-md border border-yellow-400/40 text-yellow-300 text-xs sm:text-sm font-extrabold font-display uppercase tracking-wide shadow-[0_0_15px_rgba(234,179,8,0.5)] leading-tight">
-            "{clip.subtitleSnippet}"
-          </span>
+        {/* Subtitle Kinetic Mockup Over Video Dynamically Synced */}
+        <div className={`absolute inset-x-3 text-center pointer-events-none transition-all duration-300 flex items-center justify-center ${
+          subConfig.position === 'top' ? 'top-8' : subConfig.position === 'center' ? 'top-1/2 -translate-y-1/2' : 'bottom-6'
+        }`}>
+          <LiveSubtitleRenderer
+            currentLine={currentLine}
+            wordIndex={wordIndex}
+            lineIndex={0}
+            config={subConfig}
+          />
         </div>
 
         {/* Play / Pause Indicator Icon */}
