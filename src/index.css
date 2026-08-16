@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Montserrat', 'Inter', 'Noto Sans JP', sans-serif;
+    --font-body: 'Inter', 'Noto Sans JP', sans-serif;
+    --font-tech: 'Space Grotesk', monospace;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: #000000;
+    color: #ffffff;
+    overflow-x: hidden;
+    letter-spacing: -0.01em;
+  }
+
+  /* Hide default cursor on desktop devices with hover support */
+  @media (hover: hover) and (pointer: fine) {
+    *, *::before, *::after, html, body {
+      cursor: none !important;
+    }
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-tech {
+  font-family: var(--font-tech);
+}
+
+.font-jp {
+  font-family: 'Noto Sans JP', 'Montserrat', sans-serif;
+}
+
+/* Minimalist SpaceX-Grade Subtle Accents */
+.spacex-glow-border {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.spacex-glow-border:hover {
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.08);
+}
+
+.spacex-cyan-border:hover {
+  border-color: rgba(34, 211, 238, 0.6);
+  box-shadow: 0 0 30px rgba(34, 211, 238, 0.15);
+}
+
+/* Ultra-lightweight subtle grid background */
+.bg-tech-grid {
+  background-size: 60px 60px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+}
+
+/* Hardware-accelerated transitions */
+.gpu-accel {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+

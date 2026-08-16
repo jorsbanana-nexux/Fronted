@@ -1,0 +1,6 @@
+{
+  "name": "NexuX",
+  "description": "Next-generation AI video repurposing platform with cinematic SpaceX-inspired UI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
